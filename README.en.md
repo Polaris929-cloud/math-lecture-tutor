@@ -1,83 +1,87 @@
-[中文](README.md) | [English](README.en.md)
+[中文](README.md) · [English](README.en.md)
 
 # Math Lecture Tutor
 
-A cross-platform AI Skill for parsing **Word (`.docx`), PowerPoint (`.pptx`), and PDF (`.pdf`)** math courseware, restoring extracted equations into native LaTeX math notation, classifying all problem types, and delivering structured, step-by-step lectures.
+Math Lecture Tutor is an Agent Skill defined in [SKILL.md](SKILL.md). It turns Word (.docx), PowerPoint (.pptx), and PDF (.pdf) math course materials into structured lessons for self-study. Use it to preview lectures, review topics, or organize problem sets in linear algebra, calculus, probability, and statistics.
 
----
+## Project overview
 
-## Project Overview
+- **Document parsing and equation recovery.** The skill guides the agent through extracting text, tables, and equations, then formatting legible equations as LaTeX with `$...$` or `$$...$$` delimiters. Rendering depends on the client.
+- **Chinese explanations with bilingual terminology.** Lessons are in Chinese by default and retain original English problem statements and key terms for reference.
+- **Derivations and worked examples.** The agent maps out the topic, derives key formulas step by step, and groups problems by how to recognize and solve them. Each lesson ends with 3–5 self-check questions.
 
-When studying math slides, lecture notes, or problem sheets (such as Linear Algebra, Calculus, or Probability & Statistics), copying or parsing equations from Word, PPT, or PDF often produces broken symbols or lost formatting. `math-lecture-tutor` solves this with a standardized teaching workflow:
+## Download and setup
 
-- **Multi-Format Extraction**: Supports Word (`.docx`), PowerPoint (`.pptx`), and PDF (`.pdf`) slides, notes, and problem sheets.
-- **Native Formula Restoration**: Converts OMML fragments, Unicode approximations, and broken PDF text into clean `$ ... $` (inline) and `$$ ... $$` (display) LaTeX delimiters so formulas render natively across AI web UIs and Markdown viewers.
-- **Problem Type Classification**: Extracts every distinct question pattern and builds a structured Problem Type Matrix (type, pattern, core formula, solving methodology).
-- **Step-by-Step Lecture Delivery**: Explains the big-picture logic map, breaks down core concepts intuitively, walks through full formula derivations, and solves worked examples step by step while preserving original English terminology and problem statements.
-- **Cross-Agent Compatibility**: Built on the portable `SKILL.md` standard with zero vendor lock-in. Ready for **ChatGPT, Codex, DeepSeek, Gemini, Grok, Muse, Claude, Workbuddy, GLM API, and Kimi API**.
+Setup consists of loading `SKILL.md` into your existing agent and using that agent’s model and document-reading capabilities.
 
----
+### 1. Download the skill
 
-## Download & Deployment
+This repository is currently private. Use a GitHub account with access to it. Choose either download method:
 
-### 1. Clone or Download
+- **Download a ZIP.** Open the [repository](https://github.com/Polaris929-cloud/math-lecture-tutor), choose **Code → Download ZIP**, and extract it. Find `SKILL.md` in the extracted root folder. You can also [download the main branch ZIP](https://github.com/Polaris929-cloud/math-lecture-tutor/archive/refs/heads/main.zip).
+- **Clone with Git.** Run the commands below in a terminal. If Git prompts for authentication, sign in with an account that has access to the repository.
 
 ```bash
-git clone https://github.com/<your-username>/math-lecture-tutor.git
+git clone https://github.com/Polaris929-cloud/math-lecture-tutor.git
 cd math-lecture-tutor
 ```
 
-Or click **Code -> Download ZIP** on GitHub and extract the archive.
+### 2. Choose how to use it
 
-### 2. Deploy to AI Agents
+#### A. Install it in an Agent Skills client
 
-#### Option A: Skill-Enabled Clients & CLIs (Gemini, Claude Code, Codex, Workbuddy)
-1. Place `SKILL.md` inside your agent's skills directory under `math-lecture-tutor/`:
-   - **Claude Code / Codex**: `~/.claude/skills/math-lecture-tutor/SKILL.md` or `<project>/.codex/skills/math-lecture-tutor/SKILL.md`
-   - **Gemini / Workbuddy**: Import or upload `SKILL.md` directly via the Skills UI.
-2. Start a new session or refresh skills to activate.
+Create a `math-lecture-tutor` folder under the appropriate skills directory and copy the complete `SKILL.md` into it, including its YAML front matter. Choose project scope or user scope.
 
-#### Option B: AI Web Interfaces (ChatGPT, DeepSeek, Grok, Muse, Kimi Web)
-1. Open `SKILL.md` and copy its contents.
-2. Paste it into **Custom Instructions**, a **GPT / Gem / Agent System Prompt**, or send it as the opening prompt in a new chat alongside your uploaded `.docx`, `.pptx`, or `.pdf` file.
+| Client | Project file path (relative to your study workspace) | User file path | How to use it |
+| --- | --- | --- | --- |
+| Codex CLI | `.agents/skills/math-lecture-tutor/SKILL.md` | `~/.agents/skills/math-lecture-tutor/SKILL.md` | Run `/skills` to find it, then invoke it with `$math-lecture-tutor` |
+| Claude Code | `.claude/skills/math-lecture-tutor/SKILL.md` | `~/.claude/skills/math-lecture-tutor/SKILL.md` | Run `/math-lecture-tutor` |
+| Gemini CLI | `.gemini/skills/math-lecture-tutor/SKILL.md` | `~/.gemini/skills/math-lecture-tutor/SKILL.md` | Run `/skills list` to find it, then ask to use `math-lecture-tutor` by name |
 
-#### Option C: API Integration (GLM API, Kimi API, DeepSeek API, OpenAI API)
-Pass `SKILL.md` as the `system` message and attach your courseware content in the `user` message:
+`~` is your home directory, usually `%USERPROFILE%` on Windows. For example, to install this skill for your Codex CLI user account, run these PowerShell commands from the cloned or extracted repository:
 
-```python
-with open("SKILL.md", "r", encoding="utf-8") as f:
-    skill_prompt = f.read()
-
-messages = [
-    {"role": "system", "content": skill_prompt},
-    {"role": "user", "content": "Extract all formulas and problem types from this PDF and teach the lecture step by step."}
-]
+```powershell
+$skillDir = Join-Path $env:USERPROFILE '.agents/skills/math-lecture-tutor'
+New-Item -ItemType Directory -Force -Path $skillDir | Out-Null
+Copy-Item -LiteralPath 'SKILL.md' -Destination $skillDir
 ```
 
-#### Optional: Local Python Dependencies (for Codex / Claude Code / Sandbox Execution)
-If your agent runs Python locally to parse binary courseware files, install:
+After installing, start the client or open a new session from the workspace containing your course files. In Gemini CLI, you can also run `/skills reload` in the current session. For other clients that support Agent Skills imports, follow the client’s instructions for importing a file or folder. To update, copy the latest `SKILL.md` to the same location.
+
+See the official documentation for [Codex](https://developers.openai.com/api/reference/cli), [Claude Code](https://code.claude.com/docs/en/skills), and [Gemini CLI](https://geminicli.com/docs/cli/skills/).
+
+#### B. Use it in a web chat
+
+1. Open [SKILL.md](SKILL.md) and copy the body after the second `---` delimiter, starting at `# Math Lecture Tutor`.
+2. Paste it as the first instruction in a new chat in a service such as ChatGPT, Claude, Gemini, DeepSeek, or Kimi. For repeated use, you can save it in the instructions for a project or custom assistant if the service supports that.
+3. Attach the course materials and send a request like the example below. Attachment formats, size limits, and page limits depend on the service and model. If you cannot upload the original format, try an exported PDF, page screenshots, or text with page numbers.
+
+#### C. Integrate it with an API or an existing agent
+
+1. Read the body of `SKILL.md` and pass it in the provider’s system-instructions field. With a Chat Completions interface, use a `system` or `developer` message as required by the selected model.
+2. Include the learning goal and extracted document text in the user input. Keep page or slide numbers where possible. If the provider and model accept files or images, use the provider’s input format to send the original file or relevant page images.
+3. Try a short excerpt before processing a full set of course materials. For OpenAI, see the [Chat Completions reference](https://developers.openai.com/api/reference/resources/chat) and the [PDF input guide](https://developers.openai.com/api/docs/guides/file-inputs).
+
+#### Optional local parsing dependencies
+
+Install these packages when the agent needs to parse documents locally with Python. You can install only the packages for the formats you use. This command covers Word, PowerPoint, and PDF:
 
 ```bash
-pip install python-docx python-pptx pdfplumber pypdf pypdfium2
+python -m pip install python-docx python-pptx pdfplumber pypdfium2
 ```
 
----
+`python-docx` reads Word documents, `python-pptx` reads PowerPoint slides, `pdfplumber` extracts PDF text, and `pypdfium2` renders PDF pages as images for visual equation checks. On Windows, you can use `py` in place of `python`. Install the packages in the Python environment that will do the parsing.
 
-## Usage Instructions
+## Usage
 
-1. **Upload Courseware**: Attach your `.docx`, `.pptx`, or `.pdf` math lecture slides or problem sheets.
-2. **Trigger the Lecture**: Send a prompt such as:
-   - "Extract all text and formulas from this PPT, restore them as native equations, classify all problem types, and teach me this lecture."
-   - "Use `math-lecture-tutor` to break down the core concepts, derivations, and worked examples in this PDF."
-3. **Output Structure**: The agent will deliver:
-   1. Course Overview & Logic Map
-   2. Core Concepts Breakdown (with bilingual terminology)
-   3. Formula Sheet & Step-by-Step Derivations
-   4. Problem Type Classification Table & Worked Examples
-   5. 3-5 Quick Self-Check Questions
+1. **Provide the material.** Upload a `.docx`, `.pptx`, or `.pdf` file, or give a local agent the file path in your workspace.
+2. **Set the scope.** Specify a page range, slide range, or chapter when reviewing a specific topic. For your first run, try a few pages that contain equations and examples.
+3. **Send a request.** For example:
 
----
+   > Use math-lecture-tutor to explain pages 3–12 of this linear algebra PDF. Start with a topic map, then show the formulas and derivations in LaTeX. Group the questions by type, keep the original English wording, work through representative examples, and finish with three self-check questions. Give the page number of any equation you cannot read confidently.
+
+A lesson typically includes a topic map, core concepts, formulas and derivations, a problem-type table with worked examples, and self-check questions. For scans or equations embedded as images, supply clear screenshots so the agent can compare minus signs, exponents, fraction bars, and matrix dimensions with the source. For long documents, work through one chapter at a time.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+[MIT License](LICENSE).
